@@ -1,64 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
-import 'produit_box.dart';
+import 'produit.dart';
 import 'add_produit.dart';
+import 'produit_detail.dart';
 
-class Produit {
-  String nom;
-  bool selected;
-
-  Produit({required this.nom, this.selected = false});
-}
-
-class ProduitsList extends StatefulWidget {
-  const ProduitsList({super.key});
+class ProduitsListPage extends StatefulWidget {
+  const ProduitsListPage({super.key});
 
   @override
-  State<ProduitsList> createState() => _ProduitsListState();
+  State<ProduitsListPage> createState() => _ProduitsListPageState();
 }
 
-class _ProduitsListState extends State<ProduitsList> {
+class _ProduitsListPageState extends State<ProduitsListPage> {
   final List<Produit> _produits = [
-    Produit(nom: 'Produit 1'),
-    Produit(nom: 'Produit 2'),
-    Produit(nom: 'Produit 3'),
+    Produit(
+      libelle: 'PC Portable',
+      description: 'PC pour le travail et les jeux.',
+      prix: 9500,
+      photo: 'assets/images/p1.png',
+    ),
+    Produit(
+      libelle: 'Smartphone',
+      description: 'Téléphone Android récent.',
+      prix: 4200,
+      photo: 'assets/images/p2.png',
+    ),
   ];
 
-  final TextEditingController _controller = TextEditingController();
-
-  void _onProduitChanged(int index, bool? value) {
+  void _ajouterProduit(Produit p) {
     setState(() {
-      _produits[index].selected = value ?? false;
-    });
-  }
-
-  void _delProduit(int index) {
-    setState(() {
-      _produits.removeAt(index);
-    });
-  }
-
-  void _showAddProduitDialog() {
-    _controller.clear();
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AddProduit(
-          controller: _controller,
-          onValider: () {
-            if (_controller.text.trim().isEmpty) return;
-            setState(() {
-              _produits.add(Produit(nom: _controller.text.trim()));
-            });
-          },
-        );
-      },
-    );
-  }
-
-  void _deleteSelected() {
-    setState(() {
-      _produits.removeWhere((p) => p.selected);
+      _produits.add(p);
     });
   }
 
@@ -66,41 +36,44 @@ class _ProduitsListState extends State<ProduitsList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Produits App'),
-        actions: [
-          IconButton(
-            onPressed: _deleteSelected,
-            icon: const Icon(Icons.delete_sweep),
-            tooltip: 'Supprimer la sélection',
-          ),
-        ],
+        title: const Text('Liste des produits'),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: ElevatedButton.icon(
-              onPressed: _showAddProduitDialog,
-              icon: const Icon(Icons.add),
-              label: const Text('Ajout d\'un produit'),
+      body: ListView.builder(
+        itemCount: _produits.length,
+        itemBuilder: (context, index) {
+          final produit = _produits[index];
+          return ListTile(
+            leading: Image.asset(
+              produit.photo,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
             ),
-          ),
-          const Divider(),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _produits.length,
-              itemBuilder: (context, index) {
-                final produit = _produits[index];
-                return ProduitBox(
-                  nomProduit: produit.nom,
-                  selProduit: produit.selected,
-                  onChanged: (value) => _onProduitChanged(index, value),
-                  delProduit: () => _delProduit(index),
-                );
-              },
+            title: Text(produit.libelle),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProduitDetailPage(produit: produit),
+                ),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: const Icon(Icons.add),
+        onPressed: () async {
+          final nouveau = await Navigator.push<Produit>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AddProduitPage(),
             ),
-          ),
-        ],
+          );
+          if (nouveau != null) {
+            _ajouterProduit(nouveau);
+          }
+        },
       ),
     );
   }
