@@ -1,56 +1,49 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
+import 'data/base.dart';
 
 class ProduitBox extends StatelessWidget {
-  final String nomProduit;
-  final bool selProduit;
-  final ValueChanged<bool?> onChanged;
-  final VoidCallback delProduit;
+  final ProduitsTableData produit;
 
-  const ProduitBox({
-    super.key,
-    required this.nomProduit,
-    required this.selProduit,
-    required this.onChanged,
-    required this.delProduit,
-  });
+  const ProduitBox({super.key, required this.produit});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-      child: Slidable(
-        endActionPane: ActionPane(
-          motion: const ScrollMotion(),
-          children: [
-            SlidableAction(
-              onPressed: (context) => delProduit(),
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              icon: Icons.delete,
-              label: 'Supprimer',
-            ),
-          ],
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Container(
+        height: 110,
+        decoration: BoxDecoration(
+          color: Colors.yellowAccent,
+          borderRadius: BorderRadius.circular(28),
         ),
-        child: Container(
-          height: 60,
-          color: Colors.grey[200],
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: Row(
-            children: [
-              Checkbox(
-                value: selProduit,
-                onChanged: onChanged,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  nomProduit,
-                  style: const TextStyle(fontSize: 16),
+        child: Row(
+          children: [
+            const SizedBox(width: 12),
+            // Image du produit (à adapter: asset ou réseau)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: SizedBox(
+                width: 80,
+                height: 80,
+                child: Image.asset(
+                  'assets/shoe.png',        // mets ici ton vrai chemin/colonne image
+                  fit: BoxFit.cover,
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                produit.nom,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
     );

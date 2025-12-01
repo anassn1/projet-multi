@@ -1,40 +1,30 @@
 import 'package:flutter/material.dart';
-import 'produit.dart';
+import 'data/base.dart';
 
-class ProduitDetailPage extends StatelessWidget {
-  final Produit produit;
+class ProduitDetail extends StatelessWidget {
+  final ProduitsTableData produit;
 
-  const ProduitDetailPage({super.key, required this.produit});
+  const ProduitDetail({super.key, required this.produit});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(produit.libelle)),
-      body: Padding
-        (padding: const EdgeInsets.all(16),
+      appBar: AppBar(title: Text(produit.nom)),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Image.asset(
-                produit.photo,
-                width: 200,
-                height: 200,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(height: 16),
             Text(
-              produit.libelle,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              produit.nom,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            Text(produit.description),
+            Text('Prix: ${produit.prix.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
-            Text('Prix : ${produit.prix.toStringAsFixed(2)} DH'),
+            Text('Quantité: ${produit.quantite}'),
+            const SizedBox(height: 16),
+            Text(produit.description ?? 'Pas de description'),
           ],
         ),
       ),

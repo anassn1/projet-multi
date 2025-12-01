@@ -1,79 +1,60 @@
 import 'package:flutter/material.dart';
-import 'produit.dart';
+import 'dao/produit_dao.dart';
+import 'data/base.dart';
 import 'add_produit.dart';
+import 'produit_box.dart';
 import 'produit_detail.dart';
 
-class ProduitsListPage extends StatefulWidget {
-  const ProduitsListPage({super.key});
+class ProduitsList extends StatelessWidget {
+  final ProduitDAO produitDAO;
 
-  @override
-  State<ProduitsListPage> createState() => _ProduitsListPageState();
-}
-
-class _ProduitsListPageState extends State<ProduitsListPage> {
-  final List<Produit> _produits = [
-    Produit(
-      libelle: 'PC Portable',
-      description: 'PC pour le travail et les jeux.',
-      prix: 9500,
-      photo: 'assets/images/p1.png',
-    ),
-    Produit(
-      libelle: 'Smartphone',
-      description: 'Téléphone Android récent.',
-      prix: 4200,
-      photo: 'assets/images/p2.png',
-    ),
-  ];
-
-  void _ajouterProduit(Produit p) {
-    setState(() {
-      _produits.add(p);
-    });
-  }
+  const ProduitsList({super.key, required this.produitDAO});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Liste des produits'),
-      ),
-      body: ListView.builder(
-        itemCount: _produits.length,
-        itemBuilder: (context, index) {
-          final produit = _produits[index];
-          return ListTile(
-            leading: Image.asset(
-              produit.photo,
-              width: 50,
-              height: 50,
-              fit: BoxFit.cover,
-            ),
-            title: Text(produit.libelle),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProduitDetailPage(produit: produit),
-                ),
+      appBar: AppBar(title: const Text('Liste des produits')),
+      body: StreamBuilder<List<ProduitsTableData>>(
+        stream: produitDAO.watchAllProduits(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final produits = snapshot.data ?? [];
+
+          if (produits.isEmpty) {
+            return const Center(child: Text('Aucun produit'));
+          }
+
+          return ListView.builder(
+            itemCount: produits.length,
+            itemBuilder: (context, index) {
+              final p = produits[index];
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProduitDetail(produit: p),
+                    ),
+                  );
+                },
+                child: ProduitBox(produit: p),
               );
             },
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
-        child: const Icon(Icons.add),
         onPressed: () async {
-          final nouveau = await Navigator.push<Produit>(
+          await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => const AddProduitPage(),
+              builder: (_) => AddProduit(produitDAO: produitDAO),
             ),
           );
-          if (nouveau != null) {
-            _ajouterProduit(nouveau);
-          }
         },
+        child: const Icon(Icons.add),
       ),
     );
   }

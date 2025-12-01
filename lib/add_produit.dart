@@ -1,38 +1,48 @@
 import 'package:flutter/material.dart';
-import 'produit.dart';
+import 'package:drift/drift.dart' show Value;        // <-- ajouter ça
+import 'dao/produit_dao.dart';
+import 'data/base.dart';
 
-class AddProduitPage extends StatefulWidget {
-  const AddProduitPage({super.key});
+class AddProduit extends StatefulWidget {
+  final ProduitDAO produitDAO;
+
+  const AddProduit({super.key, required this.produitDAO});
 
   @override
-  State<AddProduitPage> createState() => _AddProduitPageState();
+  State<AddProduit> createState() => _AddProduitState();
 }
 
-class _AddProduitPageState extends State<AddProduitPage> {
+class _AddProduitState extends State<AddProduit> {
   final _formKey = GlobalKey<FormState>();
-  final _libelleCtrl = TextEditingController();
-  final _descriptionCtrl = TextEditingController();
-  final _prixCtrl = TextEditingController();
-  final _photoCtrl = TextEditingController(text: 'assets/images/p1.png');
+  final _nomController = TextEditingController();
+  final _prixController = TextEditingController();
+  final _quantiteController = TextEditingController(text: '0');
+  final _descriptionController = TextEditingController();
 
   @override
   void dispose() {
-    _libelleCtrl.dispose();
-    _descriptionCtrl.dispose();
-    _prixCtrl.dispose();
-    _photoCtrl.dispose();
+    _nomController.dispose();
+    _prixController.dispose();
+    _quantiteController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
-  void _valider() {
+  Future<void> _save() async {
     if (_formKey.currentState!.validate()) {
-      final p = Produit(
-        libelle: _libelleCtrl.text,
-        description: _descriptionCtrl.text,
-        prix: double.tryParse(_prixCtrl.text) ?? 0,
-        photo: _photoCtrl.text,
+      final produit = ProduitsTableCompanion(
+        nom: Value(_nomController.text),
+        prix: Value(double.parse(_prixController.text)),
+        quantite: Value(int.parse(_quantiteController.text)),
+        description: Value(
+          _descriptionController.text.isEmpty
+              ? null
+              : _descriptionController.text,
+        ),
       );
-      Navigator.pop(context, p);
+
+      await widget.produitDAO.insertProduit(produit);
+      if (mounted) Navigator.pop(context);
     }
   }
 
@@ -46,36 +56,7 @@ class _AddProduitPageState extends State<AddProduitPage> {
           key: _formKey,
           child: ListView(
             children: [
-              TextFormField(
-                controller: _libelleCtrl,
-                decoration: const InputDecoration(labelText: 'Libellé'),
-                validator: (v) =>
-                    v == null || v.isEmpty ? 'Obligatoire' : null,
-              ),
-              TextFormField(
-                controller: _descriptionCtrl,
-                decoration: const InputDecoration(labelText: 'Description'),
-                validator: (v) =>
-                    v == null || v.isEmpty ? 'Obligatoire' : null,
-              ),
-              TextFormField(
-                controller: _prixCtrl,
-                decoration: const InputDecoration(labelText: 'Prix'),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                validator: (v) =>
-                    v == null || v.isEmpty ? 'Obligatoire' : null,
-              ),
-              TextFormField(
-                controller: _photoCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Chemin de la photo'),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _valider,
-                child: const Text('Enregistrer'),
-              ),
+              // tes TextFormField comme avant…
             ],
           ),
         ),
