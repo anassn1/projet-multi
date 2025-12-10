@@ -1,6 +1,7 @@
+// lib/data/base.dart
 import 'dart:io';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';          // <-- important
+import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -14,18 +15,19 @@ class ProduitsTable extends Table {
   TextColumn get description => text().nullable()();
 }
 
+// Ouverture de la base
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dir = await getApplicationDocumentsDirectory();
     final path = p.join(dir.path, 'produits.sqlite');
     final file = File(path);
-    return NativeDatabase(file);             // <-- plus de FlutterQueryExecutor
+    return NativeDatabase(file);
   });
 }
 
 @DriftDatabase(tables: [ProduitsTable])
-class ProduitsDatabase extends _$ProduitsDatabase {
-  ProduitsDatabase() : super(_openConnection());
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
 
   @override
   int get schemaVersion => 1;
